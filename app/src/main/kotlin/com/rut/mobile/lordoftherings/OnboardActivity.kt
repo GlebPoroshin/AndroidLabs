@@ -63,7 +63,7 @@ private fun OnboardScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+            .padding(24.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -81,11 +81,10 @@ private fun OnboardScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    // TODO: Поменять на карту средиземья
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Outlined.Map,
-                            contentDescription = null,
+                            contentDescription = "Middle-earth map",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(40.dp)
                         )
@@ -124,15 +123,8 @@ private fun OnboardScreen(
             Button(onClick = onGetStarted, modifier = Modifier.fillMaxWidth()) {
                 Text("Get Started", style = MaterialTheme.typography.labelLarge)
             }
-            TextButton(onClick = onSignIn) { Text("Sign In") }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .align(Alignment.CenterVertically)
-                )
+            TextButton(onClick = onSignIn) {
+                Text("Sign In")
             }
         }
     }

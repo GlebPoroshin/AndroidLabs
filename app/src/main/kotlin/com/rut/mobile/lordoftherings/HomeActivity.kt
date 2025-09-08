@@ -46,8 +46,9 @@ import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
 
 data class Character(
     val name: String,
+    val race: String,
     val subtitle: String,
-    val supporting: String?
+    val supporting: String? = null
 )
 
 class HomeActivity : ComponentActivity() {
@@ -66,23 +67,29 @@ class HomeActivity : ComponentActivity() {
 @Composable
 private fun HomeScreen() {
     var loading by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf("All") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedFilter by rememberSaveable { mutableStateOf("All") }
 
-    val filters = listOf("All", "Elves", "Dwarves", "Humans", "Hobbits", "Maiar")
     val allCharacters = remember {
         listOf(
-            Character("Aragorn", "Human • Male", "2931 — 120 TA"),
-            Character("Legolas", "Elf • Male", null),
-            Character("Gimli", "Dwarf • Male", null),
-            Character("Gandalf", "Maiar", null),
-            Character("Arwen", "Elf • Female", null)
+            Character("Aragorn", "Human", "Human • Male", "2931 — 120 TA"),
+            Character("Legolas", "Elf", "Elf • Male"),
+            Character("Gimli", "Dwarf", "Dwarf • Male"),
+            Character("Gandalf", "Maiar", "Maiar"),
+            Character("Arwen", "Elf", "Elf • Female")
         )
     }
-
-    val displayed = allCharacters.filter { c ->
-        (selectedFilter == "All" || c.subtitle.startsWith(selectedFilter.dropLast(1))) &&
-                (query.isBlank() || c.name.contains(query, ignoreCase = true))
+    val filters = remember(allCharacters) {
+        listOf("All") + allCharacters.map { it.race }.distinct()
+    }
+    val displayed by remember(query, selectedFilter, allCharacters) {
+        derivedStateOf {
+            allCharacters
+                .asSequence()
+                .filter { selectedFilter == "All" || it.race == selectedFilter }
+                .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
+                .toList()
+        }
     }
 
     Scaffold(
@@ -98,7 +105,7 @@ private fun HomeScreen() {
                     }
                 }
             )
-        },
+        }
     ) { inner ->
         Column(
             modifier = Modifier
@@ -108,7 +115,7 @@ private fun HomeScreen() {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(filters) { f ->
+                items(filters, key = { it }) { f ->
                     val selected = selectedFilter == f
                     FilterChip(
                         selected = selected,
@@ -118,10 +125,21 @@ private fun HomeScreen() {
                 }
             }
 
+            val focusManager = LocalFocusManager.current
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 label = { Text("Search by name") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Outlined.VisibilityOff, contentDescription = "Clear query")
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -129,12 +147,19 @@ private fun HomeScreen() {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 repeat(4) { PlaceholderCard() }
             } else if (displayed.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text("No characters found")
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(displayed) { c -> CharacterCard(c) }
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(displayed, key = { it.name }) { c -> CharacterCard(c) }
                 }
             }
         }

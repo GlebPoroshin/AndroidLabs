@@ -69,16 +69,34 @@ private fun SignInScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var showPassword by remember { mutableStateOf(false) }
-    var emailError by remember { mutableStateOf(false) }
-    var passwordError by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val passwordRequester = remember { FocusRequester() }
 
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var showPassword by rememberSaveable { mutableStateOf(false) }
+
+    var emailError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+
+    val EMAIL_REGEX = remember {
+        "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
+    }
     fun validate(): Boolean {
-        emailError = email.isBlank() || !email.contains("@")
-        passwordError = password.length < 8
-        return !emailError && !passwordError
+        emailError = when {
+            email.isBlank() -> "Email is required"
+            !EMAIL_REGEX.matches(email) -> "Enter a valid email"
+            else -> null
+        }
+        passwordError = when {
+            password.length < 8 -> "Minimum 8 characters"
+            else -> null
+        }
+        return emailError == null && passwordError == null
+    }
+
+    val canSubmit by remember(email, password) {
+        derivedStateOf { email.isNotBlank() && password.isNotBlank() }
     }
 
     Scaffold(
@@ -103,41 +121,70 @@ private fun SignInScreen(
         ) {
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    if (emailError != null) emailError = null
+                },
                 label = { Text("Email") },
-                isError = emailError,
-                supportingText = { Text("Enter a valid email") },
+                isError = emailError != null,
+                supportingText = { emailError?.let { Text(it) } },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { passwordRequester.requestFocus() }
+                ),
+                trailingIcon = {
+                    if (email.isNotEmpty()) {
+                        IconButton(onClick = { email = "" }) {
+                            Icon(Icons.Outlined.VisibilityOff, contentDescription = "Clear email")
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = {
+                    password = it
+                    if (passwordError != null) passwordError = null
+                },
                 label = { Text("Password") },
-                isError = passwordError,
-                supportingText = { Text("Minimum 8 characters") },
+                isError = passwordError != null,
+                supportingText = { passwordError?.let { Text(it) } },
+                singleLine = true,
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
-                    val icon =
-                        if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
+                    val icon = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
                     IconButton(onClick = { showPassword = !showPassword }) {
-                        Icon(icon, contentDescription = "Toggle password visibility")
+                        Icon(icon, contentDescription = if (showPassword) "Hide password" else "Show password")
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        if (validate()) onSignedIn() else scope.launch {
+                            snackbarHostState.showSnackbar("Invalid email or password")
+                        }
+                    }
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(passwordRequester)
             )
 
             Button(
                 onClick = {
-                    if (validate()) {
-                        onSignedIn()
-                    } else {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Invalid email or password")
-                        }
+                    focusManager.clearFocus()
+                    if (validate()) onSignedIn() else scope.launch {
+                        snackbarHostState.showSnackbar("Invalid email or password")
                     }
                 },
-                enabled = email.isNotBlank() && password.isNotBlank(),
+                enabled = canSubmit,
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Sign In") }
 

@@ -71,26 +71,54 @@ private fun SignUpScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
 
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
-    var race by remember { mutableStateOf("Human") }
+    val nameRequester = remember { FocusRequester() }
+    val emailRequester = remember { FocusRequester() }
+    val passRequester = remember { FocusRequester() }
+    val confirmRequester = remember { FocusRequester() }
+
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirm by rememberSaveable { mutableStateOf("") }
+    var race by rememberSaveable { mutableStateOf("Human") }
     var expanded by remember { mutableStateOf(false) }
-    var agreed by remember { mutableStateOf(false) }
+    var agreed by rememberSaveable { mutableStateOf(false) }
 
-    var nameError by remember { mutableStateOf(false) }
-    var emailError by remember { mutableStateOf(false) }
-    var passwordError by remember { mutableStateOf(false) }
-    var confirmError by remember { mutableStateOf(false) }
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var emailError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+    var confirmError by remember { mutableStateOf<String?>(null) }
 
+    var showPassword by rememberSaveable { mutableStateOf(false) }
+    var showConfirm by rememberSaveable { mutableStateOf(false) }
+
+    val EMAIL_REGEX = remember {
+        "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
+    }
     fun validate(): Boolean {
-        nameError = name.isBlank()
-        emailError = email.isBlank() || !email.contains("@")
-        passwordError = password.length < 8
-        confirmError = confirm != password
-        return !(nameError || emailError || passwordError || confirmError) && agreed
+        nameError = if (name.isBlank()) "Please enter your name" else null
+        emailError = when {
+            email.isBlank() -> "Email is required"
+            !EMAIL_REGEX.matches(email) -> "Enter a valid email"
+            else -> null
+        }
+        passwordError = when {
+            password.length < 8 -> "Minimum 8 characters"
+            password.firstOrNull { it.isDigit() } == null -> "Add at least 1 digit"
+            else -> null
+        }
+        confirmError = when {
+            confirm.isBlank() -> "Confirm your password"
+            confirm != password -> "Passwords do not match"
+            else -> null
+        }
+        return listOf(nameError, emailError, passwordError, confirmError).all { it == null } && agreed
+    }
+
+    val canRegister by remember(name, email, password, confirm, agreed) {
+        derivedStateOf { name.isNotBlank() && email.isNotBlank() && password.isNotBlank() && confirm.isNotBlank() && agreed }
     }
 
     Scaffold(
@@ -115,37 +143,72 @@ private fun SignUpScreen(
         ) {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { name = it; if (nameError != null) nameError = null },
                 label = { Text("Name/Username") },
-                isError = nameError,
-                supportingText = { if (nameError) Text("Please enter your name") },
-                modifier = Modifier.fillMaxWidth()
+                isError = nameError != null,
+                supportingText = { nameError?.let { Text(it) } },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(onNext = { emailRequester.requestFocus() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(nameRequester)
             )
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = { email = it; if (emailError != null) emailError = null },
                 label = { Text("Email") },
-                isError = emailError,
-                supportingText = { if (emailError) Text("Enter a valid email") },
-                modifier = Modifier.fillMaxWidth()
+                isError = emailError != null,
+                supportingText = { emailError?.let { Text(it) } },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(onNext = { passRequester.requestFocus() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(emailRequester)
             )
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = { password = it; if (passwordError != null) passwordError = null },
                 label = { Text("Password") },
-                isError = passwordError,
-                supportingText = { if (passwordError) Text("Minimum 8 characters") },
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+                isError = passwordError != null,
+                supportingText = { passwordError?.let { Text(it) } },
+                singleLine = true,
+                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    val icon = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
+                    IconButton(onClick = { showPassword = !showPassword }) {
+                        Icon(icon, contentDescription = if (showPassword) "Hide password" else "Show password")
+                    }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(onNext = { confirmRequester.requestFocus() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(passRequester)
             )
             OutlinedTextField(
                 value = confirm,
-                onValueChange = { confirm = it },
+                onValueChange = { confirm = it; if (confirmError != null) confirmError = null },
                 label = { Text("Confirm Password") },
-                isError = confirmError,
-                supportingText = { if (confirmError) Text("Passwords do not match") },
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+                isError = confirmError != null,
+                supportingText = { confirmError?.let { Text(it) } },
+                singleLine = true,
+                visualTransformation = if (showConfirm) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    val icon = if (showConfirm) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
+                    IconButton(onClick = { showConfirm = !showConfirm }) {
+                        Icon(icon, contentDescription = if (showConfirm) "Hide password" else "Show password")
+                    }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(onNext = { focusManager.clearFocus() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(confirmRequester)
             )
 
             ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
@@ -154,7 +217,7 @@ private fun SignUpScreen(
                     value = race,
                     onValueChange = {},
                     label = { Text("Race") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                     modifier = Modifier
                         .menuAnchor()
                         .fillMaxWidth()
@@ -172,21 +235,30 @@ private fun SignUpScreen(
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = agreed, onCheckedChange = { agreed = it })
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = agreed, role = Role.Checkbox) { agreed = it }
+                    .padding(top = 4.dp)
+            ) {
+                Checkbox(checked = agreed, onCheckedChange = null)
                 Text(text = "I agree to the rules", modifier = Modifier.padding(start = 8.dp))
             }
 
             Button(
                 onClick = {
+                    focusManager.clearFocus()
                     if (validate()) {
                         scope.launch { snackbarHostState.showSnackbar("Account created") }
                         onRegistered()
                     }
                 },
-                enabled = name.isNotBlank() && email.isNotBlank() && password.isNotBlank() && confirm.isNotBlank() && agreed,
+                enabled = canRegister,
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Register") }
+
+            TextButton(onClick = onBackToSignIn) { Text("Already have an account? Sign In") }
         }
     }
 }
