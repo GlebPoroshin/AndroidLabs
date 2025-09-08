@@ -1,9 +1,14 @@
 package com.rut.mobile.lordoftherings.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Search
@@ -11,6 +16,8 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,41 +77,64 @@ fun HomeScreen() {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Fellowship") },
+                title = {
+                    Text(
+                        text = "Fellowship",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
                 actions = {
                     IconButton(onClick = { /* search click */ }) {
-                        Icon(Icons.Outlined.Search, contentDescription = "Search")
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            contentDescription = null,
+                        )
                     }
                     IconButton(onClick = { /* favorites click */ }) {
-                        Icon(Icons.Outlined.Favorite, contentDescription = "Favorites")
+                        Icon(
+                            imageVector = Icons.Outlined.Favorite,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            contentDescription = null,)
                     }
                 }
             )
-        }
+        },
     ) { inner ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .padding(inner)
-                .padding(16.dp)
                 .fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            FiltersRow(
-                filters = filters,
-                selected = selectedFilter,
-                onSelect = { selectedFilter = it }
-            )
+            item {
+                FiltersRow(
+                    filters = filters,
+                    selected = selectedFilter,
+                    onSelect = { selectedFilter = it }
+                )
+            }
+            item {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onClear = { query = "" },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-            SearchField(
-                query = query,
-                onQueryChange = { query = it },
-                onClear = { query = "" }
-            )
-
-            ContentSection(
-                loading = loading,
-                characters = displayed
-            )
+            if (loading) {
+                item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                items(4) { PlaceholderCard() }
+            } else if (displayed.isEmpty()) {
+                item { Text("No characters found") }
+            } else {
+                items(displayed, key = { it.name }) { c -> CharacterCard(c) }
+                item {
+                    Spacer(Modifier.height(120.dp))
+                }
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package com.rut.mobile.lordoftherings.onboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -17,24 +18,16 @@ fun OnboardScreen(
     onSignIn: () -> Unit = {},
 ) {
     Column(
-        modifier = modifier
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(24.dp)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            HeaderCard()
-            IntroText()
-            BulletsSection()
-        }
-
+        HeaderCard()
+        IntroText()
+        BulletsSection()
+        Spacer(Modifier.weight(1f))
         CtaButtons(onGetStarted = onGetStarted, onSignIn = onSignIn)
     }
 }
-
-

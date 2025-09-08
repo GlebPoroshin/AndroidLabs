@@ -28,7 +28,10 @@ fun AuthTopBar(title: String, onBack: () -> Unit) {
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         navigationIcon = {
             IconButton(onClick = onBack) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
+                Icon(
+                    imageVector =  Icons.Outlined.ArrowBack,
+                    contentDescription = "Back",
+                )
             }
         }
     )

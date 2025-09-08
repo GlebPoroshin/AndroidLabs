@@ -1,5 +1,8 @@
 package com.rut.mobile.lordoftherings.signup
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,12 +23,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,7 +116,11 @@ fun PasswordField(
         isError = error != null,
         supportingText = { error?.let { Text(it) } },
         singleLine = true,
-        visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+        visualTransformation = if (show) {
+            VisualTransformation.None
+        } else {
+            PasswordVisualTransformation()
+        },
         trailingIcon = {
             val icon = if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
             IconButton(onClick = onToggleShow) {
@@ -130,19 +139,28 @@ fun RaceDropdown(
     race: String,
     expanded: Boolean,
     onExpandedChange: () -> Unit,
-    onSelect: (String) -> Unit
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { onExpandedChange() }) {
+    ExposedDropdownMenuBox(
+        modifier = modifier,
+        expanded = expanded,
+        onExpandedChange = { onExpandedChange() }
+    ) {
         OutlinedTextField(
             readOnly = true,
             value = race,
             onValueChange = {},
             label = { Text("Race") },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier
+            modifier = modifier
                 .menuAnchor()
         )
-        androidx.compose.material3.ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange() }) {
+        ExposedDropdownMenu(
+            expanded = expanded,
+            modifier = modifier,
+            onDismissRequest = { onExpandedChange() },
+        ) {
             listOf("Human", "Elf", "Dwarf", "Hobbit", "Maiar").forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option) },
@@ -159,13 +177,19 @@ fun AgreementRow(
     onToggle: (Boolean) -> Unit
 ) {
     androidx.compose.foundation.layout.Row(
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .toggleable(value = agreed, role = Role.Checkbox) { onToggle(it) }
+            .toggleable(
+                value = agreed,
+                role = Role.Checkbox
+            ) { onToggle(it) }
             .padding(top = 4.dp)
     ) {
-        Checkbox(checked = agreed, onCheckedChange = null)
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 8.dp))
+        Checkbox(
+            checked = agreed,
+            onCheckedChange = null,
+        )
+        Spacer(modifier = Modifier.padding(start = 8.dp))
         Text(text = "I agree to the rules")
     }
 }

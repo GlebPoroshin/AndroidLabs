@@ -3,41 +3,27 @@ package com.rut.mobile.lordoftherings.signup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignUpScreen(
     onBackToSignIn: () -> Unit = {},
@@ -69,14 +55,14 @@ fun SignUpScreen(
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var showConfirm by rememberSaveable { mutableStateOf(false) }
 
-    val EMAIL_REGEX = remember {
+    val emailRegex = remember {
         "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
     }
     fun validate(): Boolean {
         nameError = if (name.isBlank()) "Please enter your name" else null
         emailError = when {
             email.isBlank() -> "Email is required"
-            !EMAIL_REGEX.matches(email) -> "Enter a valid email"
+            !emailRegex.matches(email) -> "Enter a valid email"
             else -> null
         }
         passwordError = when {
@@ -117,14 +103,18 @@ fun SignUpScreen(
                 name = name,
                 error = nameError,
                 onChange = { name = it; if (nameError != null) nameError = null },
-                modifier = Modifier.focusRequester(nameRequester),
+                modifier = Modifier
+                    .focusRequester(nameRequester)
+                    .fillMaxWidth(),
                 onNext = { emailRequester.requestFocus() }
             )
             EmailField(
                 email = email,
                 error = emailError,
                 onChange = { email = it; if (emailError != null) emailError = null },
-                modifier = Modifier.focusRequester(emailRequester),
+                modifier = Modifier
+                    .focusRequester(emailRequester)
+                    .fillMaxWidth(),
                 onNext = { passRequester.requestFocus() }
             )
             PasswordField(
@@ -134,7 +124,9 @@ fun SignUpScreen(
                 error = passwordError,
                 onChange = { password = it; if (passwordError != null) passwordError = null },
                 onToggleShow = { showPassword = !showPassword },
-                modifier = Modifier.focusRequester(passRequester),
+                modifier = Modifier
+                    .focusRequester(passRequester)
+                    .fillMaxWidth(),
                 onNext = { confirmRequester.requestFocus() }
             )
             PasswordField(
@@ -144,7 +136,9 @@ fun SignUpScreen(
                 error = confirmError,
                 onChange = { confirm = it; if (confirmError != null) confirmError = null },
                 onToggleShow = { showConfirm = !showConfirm },
-                modifier = Modifier.focusRequester(confirmRequester),
+                modifier = Modifier
+                    .focusRequester(confirmRequester)
+                    .fillMaxWidth(),
                 onNext = { focusManager.clearFocus() }
             )
 
@@ -155,7 +149,8 @@ fun SignUpScreen(
                 onSelect = { option ->
                     race = option
                     expanded = false
-                }
+                },
+                modifier = Modifier.fillMaxWidth()
             )
 
             AgreementRow(agreed = agreed, onToggle = { agreed = it })
@@ -169,7 +164,8 @@ fun SignUpScreen(
                         scope.launch { snackbarHostState.showSnackbar("Account created") }
                         onRegistered()
                     }
-                }
+                },
+                modifier = Modifier.fillMaxWidth()
             )
 
             TextButton(onClick = onBackToSignIn) { Text("Already have an account? Sign In") }
