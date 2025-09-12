@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SignUpScreen(
     onBackToSignIn: () -> Unit = {},
-    onRegistered: () -> Unit = {},
+    onRegistered: (name: String, email: String) -> Unit = { _, _ -> },
     onNavigateBack: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -162,7 +162,7 @@ fun SignUpScreen(
                     focusManager.clearFocus()
                     if (validate()) {
                         scope.launch { snackbarHostState.showSnackbar("Account created") }
-                        onRegistered()
+                        onRegistered(name, email)
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

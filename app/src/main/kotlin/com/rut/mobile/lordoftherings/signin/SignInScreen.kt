@@ -30,13 +30,15 @@ fun SignInScreen(
     onBack: () -> Unit = {},
     onSignUp: () -> Unit = {},
     onSignedIn: () -> Unit = {},
+    userName: String? = null,
+    userEmail: String? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val passwordRequester = remember { FocusRequester() }
 
-    var email by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable(userEmail) { mutableStateOf(userEmail ?: "") }
     var password by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
 
@@ -74,6 +76,9 @@ fun SignInScreen(
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (userName != null || userEmail != null) {
+                Text(text = "Welcome, ${userName ?: ""}")
+            }
             EmailField(
                 email = email,
                 error = emailError,
