@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import com.rut.mobile.lordoftherings.MainActivity
+import androidx.navigation.fragment.findNavController
+import com.rut.mobile.lordoftherings.R
 import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
 
 class SignInFragment : Fragment() {
@@ -17,9 +18,9 @@ class SignInFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val args = requireArguments()
-        val argName = args.getString(ARG_NAME)
-        val argEmail = args.getString(ARG_EMAIL)
+        val safeArgs = SignInFragmentArgs.fromBundle(requireArguments())
+        val argName = safeArgs.argName
+        val argEmail = safeArgs.argEmail
 
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -27,8 +28,16 @@ class SignInFragment : Fragment() {
                 LordOfTheRingsTheme {
                     SignInScreen(
                         onBack = { activity?.onBackPressedDispatcher?.onBackPressed() },
-                        onSignUp = { (activity as? MainActivity)?.navigateToSignUp() },
-                        onSignedIn = { (activity as? MainActivity)?.navigateToHome() },
+                        onSignUp = {
+                            findNavController().navigate(
+                                R.id.action_signIn_to_signUp
+                            )
+                        },
+                        onSignedIn = {
+                            findNavController().navigate(
+                                R.id.action_signIn_to_home
+                            )
+                        },
                         userName = argName,
                         userEmail = argEmail
                     )
@@ -36,20 +45,7 @@ class SignInFragment : Fragment() {
             }
         }
     }
-
-    companion object {
-        private const val ARG_NAME = "arg_name"
-        private const val ARG_EMAIL = "arg_email"
-
-        fun newInstance(name: String? = null, email: String? = null): SignInFragment {
-            return SignInFragment().apply {
-                arguments = Bundle().apply {
-                    if (name != null) putString(ARG_NAME, name)
-                    if (email != null) putString(ARG_EMAIL, email)
-                }
-            }
-        }
-    }
 }
+
 
 

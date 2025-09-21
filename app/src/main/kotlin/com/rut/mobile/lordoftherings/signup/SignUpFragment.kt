@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import com.rut.mobile.lordoftherings.MainActivity
+import androidx.navigation.fragment.findNavController
+import com.rut.mobile.lordoftherings.R
 import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
 
 class SignUpFragment : Fragment() {
@@ -21,9 +22,15 @@ class SignUpFragment : Fragment() {
             setContent {
                 LordOfTheRingsTheme {
                     SignUpScreen(
-                        onBackToSignIn = { (activity as? MainActivity)?.navigateToSignIn() },
+                        onBackToSignIn = {
+                            findNavController().navigate(
+                                R.id.action_signUp_to_signIn
+                            )
+                        },
                         onRegistered = { name, email ->
-                            (activity as? MainActivity)?.navigateToSignIn(name, email)
+                            val action = SignUpFragmentDirections
+                                .actionSignUpToSignIn(name, email)
+                            findNavController().navigate(action)
                         },
                         onNavigateBack = { activity?.onBackPressedDispatcher?.onBackPressed() }
                     )
@@ -32,5 +39,3 @@ class SignUpFragment : Fragment() {
         }
     }
 }
-
-

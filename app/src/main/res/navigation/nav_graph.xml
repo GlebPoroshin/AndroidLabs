@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/onboardFragment">
+
+    <fragment
+        android:id="@+id/onboardFragment"
+        android:name="com.rut.mobile.lordoftherings.onboard.OnboardFragment"
+        android:label="Onboard">
+        <action
+            android:id="@+id/action_onboard_to_signUp"
+            app:destination="@id/signUpFragment" />
+        <action
+            android:id="@+id/action_onboard_to_signIn"
+            app:destination="@id/signInFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/signUpFragment"
+        android:name="com.rut.mobile.lordoftherings.signup.SignUpFragment"
+        android:label="Sign Up">
+        <action
+            android:id="@+id/action_signUp_to_signIn"
+            app:destination="@id/signInFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/signInFragment"
+        android:name="com.rut.mobile.lordoftherings.signin.SignInFragment"
+        android:label="Sign In">
+        <argument
+            android:name="arg_name"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="arg_email"
+            app:argType="string"
+            app:nullable="true" />
+        <action
+            android:id="@+id/action_signIn_to_signUp"
+            app:destination="@id/signUpFragment" />
+        <action
+            android:id="@+id/action_signIn_to_home"
+            app:destination="@id/homeFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.rut.mobile.lordoftherings.home.HomeFragment"
+        android:label="Home" />
+
+</navigation>

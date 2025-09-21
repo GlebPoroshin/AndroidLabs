@@ -7,8 +7,9 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import com.rut.mobile.lordoftherings.MainActivity
+import androidx.navigation.fragment.findNavController
 import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
+import com.rut.mobile.lordoftherings.R
 
 class OnboardFragment : Fragment() {
     override fun onCreateView(
@@ -22,10 +23,14 @@ class OnboardFragment : Fragment() {
                 LordOfTheRingsTheme {
                     OnboardScreen(
                         onGetStarted = {
-                            (activity as? MainActivity)?.navigateToSignUp()
+                            findNavController().navigate(
+                                R.id.action_onboard_to_signUp
+                            )
                         },
                         onSignIn = {
-                            (activity as? MainActivity)?.navigateToSignIn()
+                            findNavController().navigate(
+                                R.id.action_onboard_to_signIn
+                            )
                         }
                     )
                 }
@@ -33,5 +38,6 @@ class OnboardFragment : Fragment() {
         }
     }
 }
+
 
 
