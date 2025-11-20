@@ -4,8 +4,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 
-open class LoggedActivity: ComponentActivity() {
-
+open class LoggedActivity : ComponentActivity() {
     private fun log(message: String) {
         val tag = this::class.simpleName ?: "Activity"
         Log.d(tag, message)

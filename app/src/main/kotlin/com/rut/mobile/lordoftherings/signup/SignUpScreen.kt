@@ -55,91 +55,113 @@ fun SignUpScreen(
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var showConfirm by rememberSaveable { mutableStateOf(false) }
 
-    val emailRegex = remember {
-        "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
-    }
+    val emailRegex =
+        remember {
+            "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
+        }
+
     fun validate(): Boolean {
         nameError = if (name.isBlank()) "Please enter your name" else null
-        emailError = when {
-            email.isBlank() -> "Email is required"
-            !emailRegex.matches(email) -> "Enter a valid email"
-            else -> null
-        }
-        passwordError = when {
-            password.length < 8 -> "Minimum 8 characters"
-            password.firstOrNull { it.isDigit() } == null -> "Add at least 1 digit"
-            else -> null
-        }
-        confirmError = when {
-            confirm.isBlank() -> "Confirm your password"
-            confirm != password -> "Passwords do not match"
-            else -> null
-        }
+        emailError =
+            when {
+                email.isBlank() -> "Email is required"
+                !emailRegex.matches(email) -> "Enter a valid email"
+                else -> null
+            }
+        passwordError =
+            when {
+                password.length < 8 -> "Minimum 8 characters"
+                password.firstOrNull { it.isDigit() } == null -> "Add at least 1 digit"
+                else -> null
+            }
+        confirmError =
+            when {
+                confirm.isBlank() -> "Confirm your password"
+                confirm != password -> "Passwords do not match"
+                else -> null
+            }
         return listOf(nameError, emailError, passwordError, confirmError).all { it == null } && agreed
     }
 
     val canRegister by remember(name, email, password, confirm, agreed) {
         derivedStateOf {
-            name.isNotBlank()
-            && email.isNotBlank()
-            && password.isNotBlank()
-            && confirm.isNotBlank()
-            && agreed
+            name.isNotBlank() &&
+                email.isNotBlank() &&
+                password.isNotBlank() &&
+                confirm.isNotBlank() &&
+                agreed
         }
     }
 
     Scaffold(
         topBar = { SignUpTopBar(onBack = onNavigateBack) },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { inner ->
         Column(
-            modifier = Modifier
-                .padding(inner)
-                .padding(24.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                Modifier
+                    .padding(inner)
+                    .padding(24.dp)
+                    .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             NameField(
                 name = name,
                 error = nameError,
-                onChange = { name = it; if (nameError != null) nameError = null },
-                modifier = Modifier
-                    .focusRequester(nameRequester)
-                    .fillMaxWidth(),
-                onNext = { emailRequester.requestFocus() }
+                onChange = {
+                    name = it
+                    if (nameError != null) nameError = null
+                },
+                modifier =
+                    Modifier
+                        .focusRequester(nameRequester)
+                        .fillMaxWidth(),
+                onNext = { emailRequester.requestFocus() },
             )
             EmailField(
                 email = email,
                 error = emailError,
-                onChange = { email = it; if (emailError != null) emailError = null },
-                modifier = Modifier
-                    .focusRequester(emailRequester)
-                    .fillMaxWidth(),
-                onNext = { passRequester.requestFocus() }
+                onChange = {
+                    email = it
+                    if (emailError != null) emailError = null
+                },
+                modifier =
+                    Modifier
+                        .focusRequester(emailRequester)
+                        .fillMaxWidth(),
+                onNext = { passRequester.requestFocus() },
             )
             PasswordField(
                 label = "Password",
                 value = password,
                 show = showPassword,
                 error = passwordError,
-                onChange = { password = it; if (passwordError != null) passwordError = null },
+                onChange = {
+                    password = it
+                    if (passwordError != null) passwordError = null
+                },
                 onToggleShow = { showPassword = !showPassword },
-                modifier = Modifier
-                    .focusRequester(passRequester)
-                    .fillMaxWidth(),
-                onNext = { confirmRequester.requestFocus() }
+                modifier =
+                    Modifier
+                        .focusRequester(passRequester)
+                        .fillMaxWidth(),
+                onNext = { confirmRequester.requestFocus() },
             )
             PasswordField(
                 label = "Confirm Password",
                 value = confirm,
                 show = showConfirm,
                 error = confirmError,
-                onChange = { confirm = it; if (confirmError != null) confirmError = null },
+                onChange = {
+                    confirm = it
+                    if (confirmError != null) confirmError = null
+                },
                 onToggleShow = { showConfirm = !showConfirm },
-                modifier = Modifier
-                    .focusRequester(confirmRequester)
-                    .fillMaxWidth(),
-                onNext = { focusManager.clearFocus() }
+                modifier =
+                    Modifier
+                        .focusRequester(confirmRequester)
+                        .fillMaxWidth(),
+                onNext = { focusManager.clearFocus() },
             )
 
             RaceDropdown(
@@ -150,7 +172,7 @@ fun SignUpScreen(
                     race = option
                     expanded = false
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             AgreementRow(agreed = agreed, onToggle = { agreed = it })
@@ -165,12 +187,10 @@ fun SignUpScreen(
                         onRegistered(name, email)
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             TextButton(onClick = onBackToSignIn) { Text("Already have an account? Sign In") }
         }
     }
 }
-
-

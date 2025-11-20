@@ -12,11 +12,10 @@ import com.rut.mobile.lordoftherings.R
 import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
 
 class SignInFragment : Fragment() {
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         val safeArgs = SignInFragmentArgs.fromBundle(requireArguments())
         val argName = safeArgs.argName
@@ -30,22 +29,19 @@ class SignInFragment : Fragment() {
                         onBack = { activity?.onBackPressedDispatcher?.onBackPressed() },
                         onSignUp = {
                             findNavController().navigate(
-                                R.id.action_signIn_to_signUp
+                                R.id.action_signIn_to_signUp,
                             )
                         },
                         onSignedIn = {
                             findNavController().navigate(
-                                R.id.action_signIn_to_home
+                                R.id.action_signIn_to_home,
                             )
                         },
                         userName = argName,
-                        userEmail = argEmail
+                        userEmail = argEmail,
                     )
                 }
             }
         }
     }
 }
-
-
-

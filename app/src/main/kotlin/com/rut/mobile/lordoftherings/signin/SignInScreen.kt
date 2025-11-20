@@ -45,19 +45,23 @@ fun SignInScreen(
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
-    val emailRegex = remember {
-        "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
-    }
+    val emailRegex =
+        remember {
+            "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$".toRegex(RegexOption.IGNORE_CASE)
+        }
+
     fun validate(): Boolean {
-        emailError = when {
-            email.isBlank() -> "Email is required"
-            !emailRegex.matches(email) -> "Enter a valid email"
-            else -> null
-        }
-        passwordError = when {
-            password.length < 8 -> "Minimum 8 characters"
-            else -> null
-        }
+        emailError =
+            when {
+                email.isBlank() -> "Email is required"
+                !emailRegex.matches(email) -> "Enter a valid email"
+                else -> null
+            }
+        passwordError =
+            when {
+                password.length < 8 -> "Minimum 8 characters"
+                else -> null
+            }
         return emailError == null && passwordError == null
     }
 
@@ -67,14 +71,15 @@ fun SignInScreen(
 
     Scaffold(
         topBar = { AuthTopBar(title = "Sign In", onBack = onBack) },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { inner ->
         Column(
-            modifier = Modifier
-                .padding(inner)
-                .padding(24.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                Modifier
+                    .padding(inner)
+                    .padding(24.dp)
+                    .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (userName != null || userEmail != null) {
                 Text(text = "Welcome, ${userName ?: ""}")
@@ -88,7 +93,7 @@ fun SignInScreen(
                 },
                 onClear = { email = "" },
                 onNext = { passwordRequester.requestFocus() },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             PasswordField(
@@ -102,13 +107,18 @@ fun SignInScreen(
                 onToggleShow = { showPassword = !showPassword },
                 onDone = {
                     focusManager.clearFocus()
-                    if (validate()) onSignedIn() else scope.launch {
-                        snackbarHostState.showSnackbar("Invalid email or password")
+                    if (validate()) {
+                        onSignedIn()
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("Invalid email or password")
+                        }
                     }
                 },
-                modifier = Modifier
-                    .focusRequester(passwordRequester)
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .focusRequester(passwordRequester)
+                        .fillMaxWidth(),
             )
 
             PrimaryActionButton(
@@ -116,16 +126,18 @@ fun SignInScreen(
                 enabled = canSubmit,
                 onClick = {
                     focusManager.clearFocus()
-                    if (validate()) onSignedIn() else scope.launch {
-                        snackbarHostState.showSnackbar("Invalid email or password")
+                    if (validate()) {
+                        onSignedIn()
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("Invalid email or password")
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             TextButton(onClick = onSignUp) { Text("First time? Sign Up!") }
         }
     }
 }
-
-

@@ -9,35 +9,32 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
-import com.rut.mobile.lordoftherings.R
 
 class OnboardFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
+        savedInstanceState: Bundle?,
+    ): View =
+        ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 LordOfTheRingsTheme {
                     OnboardScreen(
                         onGetStarted = {
-                            findNavController().navigate(
-                                R.id.action_onboard_to_signUp
-                            )
+                            val action =
+                                OnboardFragmentDirections
+                                    .actionOnboardToSignUp()
+                            findNavController().navigate(action)
                         },
                         onSignIn = {
-                            findNavController().navigate(
-                                R.id.action_onboard_to_signIn
-                            )
-                        }
+                            val action =
+                                OnboardFragmentDirections
+                                    .actionOnboardToSignIn(null, null)
+                            findNavController().navigate(action)
+                        },
                     )
                 }
             }
         }
-    }
 }
-
-
-

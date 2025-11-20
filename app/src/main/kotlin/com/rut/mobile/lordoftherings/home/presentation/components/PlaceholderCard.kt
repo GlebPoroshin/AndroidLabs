@@ -1,4 +1,4 @@
-package com.rut.mobile.lordoftherings.home
+package com.rut.mobile.lordoftherings.home.presentation.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -9,9 +9,10 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun PlaceholderCard() {
-    ElevatedCard(modifier = Modifier
-        .fillMaxWidth()
-        .height(120.dp)) {}
+    ElevatedCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(120.dp),
+    ) {}
 }
-
-

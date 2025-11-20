@@ -1,7 +1,6 @@
 package com.rut.mobile.lordoftherings.signup
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
@@ -46,10 +45,10 @@ fun SignUpTopBar(onBack: () -> Unit) {
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
-        }
+        },
     )
 }
 
@@ -59,7 +58,7 @@ fun NameField(
     error: String?,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onNext: () -> Unit
+    onNext: () -> Unit,
 ) {
     OutlinedTextField(
         value = name,
@@ -70,7 +69,7 @@ fun NameField(
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         keyboardActions = KeyboardActions(onNext = { onNext() }),
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -80,7 +79,7 @@ fun EmailField(
     error: String?,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onNext: () -> Unit
+    onNext: () -> Unit,
 ) {
     OutlinedTextField(
         value = email,
@@ -89,12 +88,13 @@ fun EmailField(
         isError = error != null,
         supportingText = { error?.let { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.Next
-        ),
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next,
+            ),
         keyboardActions = KeyboardActions(onNext = { onNext() }),
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -107,7 +107,7 @@ fun PasswordField(
     onChange: (String) -> Unit,
     onToggleShow: () -> Unit,
     modifier: Modifier = Modifier,
-    onNext: () -> Unit
+    onNext: () -> Unit,
 ) {
     OutlinedTextField(
         value = value,
@@ -116,11 +116,12 @@ fun PasswordField(
         isError = error != null,
         supportingText = { error?.let { Text(it) } },
         singleLine = true,
-        visualTransformation = if (show) {
-            VisualTransformation.None
-        } else {
-            PasswordVisualTransformation()
-        },
+        visualTransformation =
+            if (show) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
         trailingIcon = {
             val icon = if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
             IconButton(onClick = onToggleShow) {
@@ -129,7 +130,7 @@ fun PasswordField(
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         keyboardActions = KeyboardActions(onNext = { onNext() }),
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -145,7 +146,7 @@ fun RaceDropdown(
     ExposedDropdownMenuBox(
         modifier = modifier,
         expanded = expanded,
-        onExpandedChange = { onExpandedChange() }
+        onExpandedChange = { onExpandedChange() },
     ) {
         OutlinedTextField(
             readOnly = true,
@@ -153,8 +154,7 @@ fun RaceDropdown(
             onValueChange = {},
             label = { Text("Race") },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = modifier
-                .menuAnchor()
+            modifier = modifier.menuAnchor(),
         )
         ExposedDropdownMenu(
             expanded = expanded,
@@ -164,7 +164,7 @@ fun RaceDropdown(
             listOf("Human", "Elf", "Dwarf", "Hobbit", "Maiar").forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option) },
-                    onClick = { onSelect(option) }
+                    onClick = { onSelect(option) },
                 )
             }
         }
@@ -174,16 +174,17 @@ fun RaceDropdown(
 @Composable
 fun AgreementRow(
     agreed: Boolean,
-    onToggle: (Boolean) -> Unit
+    onToggle: (Boolean) -> Unit,
 ) {
     androidx.compose.foundation.layout.Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .toggleable(
-                value = agreed,
-                role = Role.Checkbox
-            ) { onToggle(it) }
-            .padding(top = 4.dp)
+        modifier =
+            Modifier
+                .toggleable(
+                    value = agreed,
+                    role = Role.Checkbox,
+                ) { onToggle(it) }
+                .padding(top = 4.dp),
     ) {
         Checkbox(
             checked = agreed,
@@ -199,13 +200,11 @@ fun PrimaryActionButton(
     text: String,
     enabled: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier,
     ) { Text(text) }
 }
-
-

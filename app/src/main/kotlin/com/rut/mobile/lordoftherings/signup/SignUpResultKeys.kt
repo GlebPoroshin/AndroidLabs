@@ -6,5 +6,3 @@ object SignUpResultKeys {
     const val KEY_PASSWORD = "signup_password"
     const val KEY_USER = "signup_user"
 }
-
-
