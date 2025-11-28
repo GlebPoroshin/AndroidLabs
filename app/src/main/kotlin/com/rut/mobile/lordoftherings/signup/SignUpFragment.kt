@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
+import com.rut.mobile.lordoftherings.ui.theme.AppTheme
 
 class SignUpFragment : Fragment() {
     override fun onCreateView(
@@ -19,7 +19,7 @@ class SignUpFragment : Fragment() {
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                LordOfTheRingsTheme {
+                AppTheme {
                     SignUpScreen(
                         onBackToSignIn = {
                             val action =

@@ -1,5 +1,11 @@
 package com.rut.mobile.lordoftherings.di
 
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import com.rut.mobile.lordoftherings.BuildConfig
 import com.rut.mobile.lordoftherings.data.remote.OneApiHttpClientFactory
 import com.rut.mobile.lordoftherings.data.repository.CharacterRepositoryImpl
@@ -9,8 +15,17 @@ import com.rut.mobile.lordoftherings.data.usecase.GetCharactersUseCaseImpl
 import com.rut.mobile.lordoftherings.domain.repository.CharacterRepository
 import com.rut.mobile.lordoftherings.domain.usecase.GetCharactersUseCase
 import com.rut.mobile.lordoftherings.home.presentation.HomeViewModel
+import com.rut.mobile.lordoftherings.settings.SettingsViewModel
+import com.rut.mobile.lordoftherings.settings.data.repository.BackupRepositoryImpl
+import com.rut.mobile.lordoftherings.settings.data.repository.SettingsRepositoryImpl
+import com.rut.mobile.lordoftherings.settings.domain.repository.BackupRepository
+import com.rut.mobile.lordoftherings.settings.domain.repository.SettingsRepository
+import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 object AppModules {
     val networkModule =
@@ -39,5 +54,21 @@ object AppModules {
             viewModel { HomeViewModel(get()) }
         }
 
-    val all = listOf(networkModule, dataModule, domainModule, featureModule)
+    val settingsModule =
+        module {
+            single<SharedPreferences> {
+                androidContext().getSharedPreferences("settings_prefs", Context.MODE_PRIVATE)
+            }
+            single<DataStore<Preferences>> {
+                PreferenceDataStoreFactory.create(
+                    scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+                    produceFile = { androidContext().preferencesDataStoreFile("settings_datastore") },
+                )
+            }
+            single<SettingsRepository> { SettingsRepositoryImpl(get(), get()) }
+            single<BackupRepository> { BackupRepositoryImpl(androidContext(), get()) }
+            viewModel { SettingsViewModel(get(), get()) }
+        }
+
+    val all = listOf(networkModule, dataModule, domainModule, featureModule, settingsModule)
 }

@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import com.rut.mobile.lordoftherings.ui.theme.LordOfTheRingsTheme
+import androidx.navigation.fragment.findNavController
+import com.rut.mobile.lordoftherings.ui.theme.AppTheme
 
 class HomeFragment : Fragment() {
     override fun onCreateView(
@@ -17,6 +18,17 @@ class HomeFragment : Fragment() {
     ): View =
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { LordOfTheRingsTheme { HomeScreen() } }
+            setContent {
+                AppTheme {
+                    HomeScreen(
+                        onOpenSettings = {
+                            val action =
+                                HomeFragmentDirections
+                                    .actionHomeToSettings()
+                            findNavController().navigate(action)
+                        },
+                    )
+                }
+            }
         }
 }

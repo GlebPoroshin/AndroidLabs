@@ -2,10 +2,14 @@ package com.rut.mobile.lordoftherings.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 
 private val DarkColorScheme =
     darkColorScheme(
@@ -42,13 +46,43 @@ private val LightColorScheme =
 @Composable
 fun LordOfTheRingsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    fontScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val scaledTypography = if (fontScale == 1f) Typography else Typography.scaled(fontScale)
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = scaledTypography,
         content = content,
     )
 }
+
+private fun Typography.scaled(scale: Float): Typography {
+    fun TextStyle.scale(): TextStyle =
+        copy(
+            fontSize = fontSize.scale(scale),
+            lineHeight = lineHeight.scale(scale),
+        )
+
+    return copy(
+        displayLarge = displayLarge.scale(),
+        displayMedium = displayMedium.scale(),
+        displaySmall = displaySmall.scale(),
+        headlineLarge = headlineLarge.scale(),
+        headlineMedium = headlineMedium.scale(),
+        headlineSmall = headlineSmall.scale(),
+        titleLarge = titleLarge.scale(),
+        titleMedium = titleMedium.scale(),
+        titleSmall = titleSmall.scale(),
+        bodyLarge = bodyLarge.scale(),
+        bodyMedium = bodyMedium.scale(),
+        bodySmall = bodySmall.scale(),
+        labelLarge = labelLarge.scale(),
+        labelMedium = labelMedium.scale(),
+        labelSmall = labelSmall.scale(),
+    )
+}
+
+private fun TextUnit.scale(factor: Float): TextUnit = if (isSpecified) this * factor else this
