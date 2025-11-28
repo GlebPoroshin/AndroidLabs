@@ -5,15 +5,20 @@ import com.rut.mobile.lordoftherings.common.mvi.SharedViewModel
 import com.rut.mobile.lordoftherings.domain.model.CharacterError
 import com.rut.mobile.lordoftherings.domain.model.CharacterPage
 import com.rut.mobile.lordoftherings.domain.model.CharacterResult
-import com.rut.mobile.lordoftherings.domain.usecase.GetCharactersUseCase
+import com.rut.mobile.lordoftherings.domain.usecase.GetMaxStoredPageUseCase
+import com.rut.mobile.lordoftherings.domain.usecase.ObserveCharactersUseCase
+import com.rut.mobile.lordoftherings.domain.usecase.RefreshCharactersUseCase
 import com.rut.mobile.lordoftherings.home.presentation.model.CharacterUiModel
 import com.rut.mobile.lordoftherings.home.presentation.model.toUiModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val getCharactersUseCase: GetCharactersUseCase,
+    private val observeCharactersUseCase: ObserveCharactersUseCase,
+    private val refreshCharactersUseCase: RefreshCharactersUseCase,
+    private val getMaxStoredPageUseCase: GetMaxStoredPageUseCase,
 ) : SharedViewModel<HomeUiState, HomeUiEvent, HomeUiAction>(HomeUiState()) {
     companion object {
         private const val PAGE_SIZE = 20
@@ -22,20 +27,22 @@ class HomeViewModel(
 
     private var nextPage = 1
     private var isRequestInFlight = false
-    private var fetchJob: Job? = null
+    private var observeJob: Job? = null
     private var searchJob: Job? = null
+    private var initialRefreshRequested = false
 
     init {
-        requestCharacters(reset = true)
+        startObserving()
     }
 
     override suspend fun handleEvent(event: HomeUiEvent) {
         when (event) {
-            HomeUiEvent.LoadInitial -> requestCharacters(reset = true)
+            HomeUiEvent.LoadInitial -> startObserving()
+            HomeUiEvent.Refresh -> refresh(page = 1, reset = true)
             is HomeUiEvent.Search -> onSearchChanged(event.query)
             is HomeUiEvent.FilterSelected -> onFilterSelected(event.race)
             HomeUiEvent.LoadNextPage -> onLoadNextPage()
-            HomeUiEvent.Retry -> requestCharacters(reset = currentState.characters.isEmpty())
+            HomeUiEvent.Retry -> refresh(page = 1, reset = true)
             HomeUiEvent.ErrorConsumed -> updateState { copy(error = null) }
         }
     }
@@ -46,36 +53,84 @@ class HomeViewModel(
         searchJob =
             viewModelScope.launch {
                 delay(SEARCH_DEBOUNCE_MS)
-                requestCharacters(reset = true)
+                restartObservationForCurrentFilter()
             }
     }
 
     private fun onFilterSelected(race: String?) {
         if (currentState.selectedRace == race) return
         updateState { copy(selectedRace = race) }
-        requestCharacters(reset = true)
+        restartObservationForCurrentFilter()
     }
 
     private fun onLoadNextPage() {
-        if (currentState.endReached) return
-        requestCharacters(reset = false)
+        if (currentState.endReached || currentState.isPaginating || currentState.isInitialLoading) return
+        refresh(page = nextPage, reset = false)
     }
 
-    private fun requestCharacters(reset: Boolean) {
-        if (reset) {
-            fetchJob?.cancel()
-            isRequestInFlight = false
-        } else if (isRequestInFlight) {
-            return
+    private fun startObserving() {
+        restartObservationForCurrentFilter(resetPage = true)
+    }
+
+    private fun restartObservationForCurrentFilter(resetPage: Boolean = true) {
+        observeJob?.cancel()
+        if (resetPage) {
+            nextPage = 1
+            initialRefreshRequested = false
+            updateState {
+                copy(
+                    isInitialLoading = true,
+                    isPaginating = false,
+                    endReached = false,
+                    error = null,
+                    characters = emptyList(),
+                )
+            }
         }
 
-        fetchJob =
+        val params =
+            ObserveCharactersUseCase.Params(
+                name = currentState.query.takeIf { it.isNotBlank() },
+                race = currentState.selectedRace,
+            )
+        observeJob =
             viewModelScope.launch {
-                performLoad(reset)
+                observeCharactersUseCase(params).collectLatest { list ->
+                    val uiItems = list.map { it.toUiModel() }
+                    val filters = buildFilters(uiItems)
+                    val selected = currentState.selectedRace?.takeIf { filters.contains(it) }
+                    updateState {
+                        copy(
+                            characters = uiItems,
+                            filters = filters,
+                            isInitialLoading = false,
+                            isPaginating = false,
+                            error = null,
+                            selectedRace = selected,
+                        )
+                    }
+
+                    if (uiItems.isNotEmpty()) {
+                        val maxStored =
+                            getMaxStoredPageUseCase(
+                                GetMaxStoredPageUseCase.Params(
+                                    name = currentState.query.takeIf { it.isNotBlank() },
+                                    race = currentState.selectedRace,
+                                ),
+                            )
+                        nextPage = maxOf(nextPage, maxStored + 1)
+                    }
+
+                    if (uiItems.isEmpty() && !initialRefreshRequested) {
+                        initialRefreshRequested = true
+                        refresh(page = 1, reset = true)
+                    }
+                }
             }
     }
 
-    private suspend fun performLoad(reset: Boolean) {
+    private fun refresh(page: Int, reset: Boolean) {
+        if (isRequestInFlight) return
         if (reset) {
             nextPage = 1
             updateState {
@@ -84,68 +139,57 @@ class HomeViewModel(
                     isPaginating = false,
                     error = null,
                     endReached = false,
-                    characters = emptyList(),
                 )
             }
         } else {
             updateState { copy(isPaginating = true, error = null) }
         }
 
-        if (isRequestInFlight) return
-
-        val stateSnapshot = currentState
         val params =
-            GetCharactersUseCase.Params(
-                page = nextPage,
+            RefreshCharactersUseCase.Params(
+                page = page,
                 limit = PAGE_SIZE,
-                name = stateSnapshot.query.takeIf { it.isNotBlank() },
-                race = stateSnapshot.selectedRace,
+                name = currentState.query.takeIf { it.isNotBlank() },
+                race = currentState.selectedRace,
             )
 
         isRequestInFlight = true
-        try {
-            when (val result = getCharactersUseCase(params)) {
-                is CharacterResult.Success -> handleSuccess(result.data, reset)
-                is CharacterResult.Failure -> handleError(result.error, reset)
+        viewModelScope.launch {
+            try {
+                when (val result = refreshCharactersUseCase(params)) {
+                    is CharacterResult.Success -> handleSuccess(result.data, reset)
+                    is CharacterResult.Failure -> handleError(result.error, reset)
+                }
+            } finally {
+                isRequestInFlight = false
             }
-        } finally {
-            isRequestInFlight = false
         }
     }
 
-    private fun handleSuccess(
-        page: CharacterPage,
-        reset: Boolean,
-    ) {
-        val incoming = page.items.map { it.toUiModel() }
-        val merged = if (reset) incoming else currentState.characters + incoming
-        val filters = buildFilters(merged)
+    private fun handleSuccess(page: CharacterPage, reset: Boolean) {
+        val filters = buildFilters(currentState.characters)
         val selected = currentState.selectedRace?.takeIf { filters.contains(it) }
         nextPage = page.page + 1
 
         updateState {
             copy(
-                characters = merged,
                 filters = filters,
                 isInitialLoading = false,
                 isPaginating = false,
-                endReached = page.isLastPage || incoming.isEmpty(),
+                endReached = page.isLastPage || page.items.isEmpty(),
                 error = null,
                 selectedRace = selected,
             )
         }
     }
 
-    private fun handleError(
-        error: CharacterError,
-        reset: Boolean,
-    ) {
+    private fun handleError(error: CharacterError, reset: Boolean) {
         val message = error.toMessage()
         updateState {
             copy(
                 isInitialLoading = if (reset) false else isInitialLoading,
                 isPaginating = false,
-                endReached = if (reset) true else endReached,
+                endReached = if (reset) endReached else endReached,
                 error = HomeErrorUi(message),
             )
         }

@@ -6,14 +6,23 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
 import com.rut.mobile.lordoftherings.BuildConfig
+import com.rut.mobile.lordoftherings.data.local.LotrDatabase
+import com.rut.mobile.lordoftherings.data.local.characters.CharacterLocalDataSource
 import com.rut.mobile.lordoftherings.data.remote.OneApiHttpClientFactory
 import com.rut.mobile.lordoftherings.data.repository.CharacterRepositoryImpl
 import com.rut.mobile.lordoftherings.data.source.remote.characters.CharacterRemoteDataSource
 import com.rut.mobile.lordoftherings.data.source.remote.characters.CharacterRemoteDataSourceImpl
 import com.rut.mobile.lordoftherings.data.usecase.GetCharactersUseCaseImpl
+import com.rut.mobile.lordoftherings.data.usecase.ObserveCharactersUseCaseImpl
+import com.rut.mobile.lordoftherings.data.usecase.RefreshCharactersUseCaseImpl
+import com.rut.mobile.lordoftherings.data.usecase.GetMaxStoredPageUseCaseImpl
 import com.rut.mobile.lordoftherings.domain.repository.CharacterRepository
 import com.rut.mobile.lordoftherings.domain.usecase.GetCharactersUseCase
+import com.rut.mobile.lordoftherings.domain.usecase.GetMaxStoredPageUseCase
+import com.rut.mobile.lordoftherings.domain.usecase.ObserveCharactersUseCase
+import com.rut.mobile.lordoftherings.domain.usecase.RefreshCharactersUseCase
 import com.rut.mobile.lordoftherings.home.presentation.HomeViewModel
 import com.rut.mobile.lordoftherings.settings.SettingsViewModel
 import com.rut.mobile.lordoftherings.settings.data.repository.BackupRepositoryImpl
@@ -36,22 +45,34 @@ object AppModules {
                     token = BuildConfig.THE_ONE_API_KEY,
                 ).create()
             }
+            single {
+                Room.databaseBuilder(
+                    androidContext(),
+                    LotrDatabase::class.java,
+                    "lotr.db",
+                ).fallbackToDestructiveMigration().build()
+            }
         }
 
     val dataModule =
         module {
             single<CharacterRemoteDataSource> { CharacterRemoteDataSourceImpl(get()) }
-            single<CharacterRepository> { CharacterRepositoryImpl(get()) }
+            single { get<LotrDatabase>().characterDao() }
+            single { CharacterLocalDataSource(get()) }
+            single<CharacterRepository> { CharacterRepositoryImpl(get(), get()) }
         }
 
     val domainModule =
         module {
             single<GetCharactersUseCase> { GetCharactersUseCaseImpl(get()) }
+            single<ObserveCharactersUseCase> { ObserveCharactersUseCaseImpl(get()) }
+            single<RefreshCharactersUseCase> { RefreshCharactersUseCaseImpl(get()) }
+            single<GetMaxStoredPageUseCase> { GetMaxStoredPageUseCaseImpl(get()) }
         }
 
     val featureModule =
         module {
-            viewModel { HomeViewModel(get()) }
+            viewModel { HomeViewModel(get(), get(), get()) }
         }
 
     val settingsModule =

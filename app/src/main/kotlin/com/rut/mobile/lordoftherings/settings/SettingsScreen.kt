@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Restore
@@ -29,7 +28,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -39,7 +37,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +55,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.rut.mobile.lordoftherings.settings.domain.model.AppLanguage
 import com.rut.mobile.lordoftherings.settings.domain.model.FontSizeOption
 import com.rut.mobile.lordoftherings.settings.domain.model.ThemeMode
 import com.rut.mobile.lordoftherings.settings.domain.model.resolveDarkTheme
@@ -165,19 +161,20 @@ fun SettingsScreen(
                     )
                 }
 
-                DropdownSetting(
-                    label = "Theme",
-                    value = state.themeMode,
-                    options = ThemeMode.values().toList(),
-                    onSelect = { viewModel.onEvent(SettingsUiEvent.ThemeChanged(it)) },
-                )
-
-                DropdownSetting(
-                    label = "Language",
-                    value = state.appLanguage,
-                    options = AppLanguage.values().toList(),
-                    onSelect = { viewModel.onEvent(SettingsUiEvent.LanguageChanged(it)) },
-                )
+                Text(text = "Theme", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ThemeMode.values().forEach { option ->
+                        AssistChip(
+                            onClick = { viewModel.onEvent(SettingsUiEvent.ThemeChanged(option)) },
+                            label = { Text(option.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor =
+                                    if (state.themeMode == option) androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                    else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+                            ),
+                        )
+                    }
+                }
 
                 Text(text = "Font size", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -238,45 +235,6 @@ private fun SettingRow(
     ) {
         Text(text = label)
         trailing()
-    }
-}
-
-@Composable
-private fun <T> DropdownSetting(
-    label: String,
-    value: T,
-    options: List<T>,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val text = value.toString().lowercase().replaceFirstChar { it.uppercase() }
-    Box {
-        OutlinedTextField(
-            value = text,
-            onValueChange = {},
-            label = { Text(label) },
-            readOnly = true,
-            trailingIcon = { Icon(imageVector = Icons.Filled.ArrowDropDown, contentDescription = null) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { expanded = !expanded },
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option.toString().lowercase().replaceFirstChar { it.uppercase() }) },
-                    onClick = {
-                        onSelect(option)
-                        expanded = false
-                    },
-                )
-            }
-        }
     }
 }
 

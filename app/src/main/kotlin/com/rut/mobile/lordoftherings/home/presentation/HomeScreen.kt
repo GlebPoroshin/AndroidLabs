@@ -92,7 +92,7 @@ fun HomeScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = { /* TODO */ }) {
+                    IconButton(onClick = { viewModel.onEvent(HomeUiEvent.Refresh) }) {
                         Icon(
                             imageVector = Icons.Outlined.Search,
                             tint = MaterialTheme.colorScheme.secondary,

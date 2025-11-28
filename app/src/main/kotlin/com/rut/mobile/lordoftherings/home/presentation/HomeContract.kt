@@ -25,6 +25,8 @@ data class HomeErrorUi(
 sealed interface HomeUiEvent : UiEvent {
     data object LoadInitial : HomeUiEvent
 
+    data object Refresh : HomeUiEvent
+
     data class Search(
         val query: String,
     ) : HomeUiEvent

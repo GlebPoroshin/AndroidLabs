@@ -1,7 +1,9 @@
 package com.rut.mobile.lordoftherings.data.repository
 
+import com.rut.mobile.lordoftherings.data.local.characters.CharacterLocalDataSource
 import com.rut.mobile.lordoftherings.data.mapper.toDomain
 import com.rut.mobile.lordoftherings.data.source.remote.characters.CharacterRemoteDataSource
+import com.rut.mobile.lordoftherings.domain.model.Character
 import com.rut.mobile.lordoftherings.domain.model.CharacterError
 import com.rut.mobile.lordoftherings.domain.model.CharacterPage
 import com.rut.mobile.lordoftherings.domain.model.CharacterQuery
@@ -16,8 +18,13 @@ import java.net.UnknownHostException
 
 class CharacterRepositoryImpl(
     private val remoteDataSource: CharacterRemoteDataSource,
+    private val localDataSource: CharacterLocalDataSource,
 ) : CharacterRepository {
-    override suspend fun getCharacters(query: CharacterQuery): CharacterResult<CharacterPage> =
+
+    override fun observeCharacters(query: CharacterQuery): kotlinx.coroutines.flow.Flow<List<Character>> =
+        localDataSource.observeCharacters(query.toFilter())
+
+    override suspend fun refreshCharacters(query: CharacterQuery): CharacterResult<CharacterPage> =
         try {
             val response =
                 remoteDataSource.fetchCharacters(
@@ -26,14 +33,21 @@ class CharacterRepositoryImpl(
                     name = query.name,
                     race = query.race,
                 )
-            if (response.docs.isEmpty() && query.page == 1) {
+            val domainPage = response.toDomain()
+            if (domainPage.items.isEmpty() && query.page == 1) {
                 CharacterResult.Failure(CharacterError.Empty)
             } else {
-                CharacterResult.Success(response.toDomain())
+                localDataSource.replacePage(query.toFilter(), query.page, domainPage.items)
+                CharacterResult.Success(domainPage)
             }
         } catch (throwable: Throwable) {
             CharacterResult.Failure(throwable.toCharacterError())
         }
+
+    override suspend fun getCharacters(query: CharacterQuery): CharacterResult<CharacterPage> = refreshCharacters(query)
+
+    override suspend fun maxStoredPage(query: CharacterQuery): Int =
+        localDataSource.maxPage(query.toFilter())
 
     private fun Throwable.toCharacterError(): CharacterError =
         when (this) {
@@ -50,3 +64,9 @@ class CharacterRepositoryImpl(
             else -> CharacterError.Unexpected(message)
         }
 }
+
+private fun CharacterQuery.toFilter(): CharacterLocalDataSource.CharacterFilter =
+    CharacterLocalDataSource.CharacterFilter(
+        filterName = name?.trim()?.lowercase().orEmpty(),
+        raceFilter = race?.trim().orEmpty(),
+    )
