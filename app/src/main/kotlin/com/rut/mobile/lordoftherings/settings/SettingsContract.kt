@@ -75,10 +75,14 @@ sealed interface SettingsUiEvent : UiEvent {
     data object SavePassword : SettingsUiEvent
 
     data class StoragePermissionResult(val granted: Boolean) : SettingsUiEvent
+
+    data object LogoutClicked : SettingsUiEvent
 }
 
 sealed interface SettingsUiAction : UiAction {
     data class ShowMessage(val message: String) : SettingsUiAction
 
     data class RequestStoragePermission(val permissions: List<String>) : SettingsUiAction
+
+    data object LoggedOut : SettingsUiAction
 }

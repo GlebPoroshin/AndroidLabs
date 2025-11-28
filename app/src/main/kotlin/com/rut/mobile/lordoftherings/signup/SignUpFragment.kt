@@ -8,9 +8,13 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.rut.mobile.lordoftherings.auth.domain.AuthRepository
 import com.rut.mobile.lordoftherings.ui.theme.AppTheme
+import org.koin.android.ext.android.inject
 
 class SignUpFragment : Fragment() {
+    private val authRepository: AuthRepository by inject()
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -27,7 +31,8 @@ class SignUpFragment : Fragment() {
                                     .actionSignUpToSignIn(null, null)
                             findNavController().navigate(action)
                         },
-                        onRegistered = { name, email ->
+                        onRegistered = { name, email, password ->
+                            authRepository.register(name, email, password)
                             val action =
                                 SignUpFragmentDirections
                                     .actionSignUpToSignIn(name, email)

@@ -23,13 +23,34 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import com.rut.mobile.lordoftherings.auth.domain.AuthResult
 import kotlinx.coroutines.launch
+
+private fun handleSignIn(
+    email: String,
+    password: String,
+    validateInputs: () -> Boolean,
+    validator: (String, String) -> AuthResult,
+    onSignedIn: () -> Unit,
+    scope: kotlinx.coroutines.CoroutineScope,
+    snackbarHostState: SnackbarHostState,
+) {
+    if (!validateInputs()) {
+        scope.launch { snackbarHostState.showSnackbar("Invalid email or password") }
+        return
+    }
+    when (val result = validator(email, password)) {
+        is AuthResult.Success -> onSignedIn()
+        is AuthResult.Error -> scope.launch { snackbarHostState.showSnackbar(result.message) }
+    }
+}
 
 @Composable
 fun SignInScreen(
     onBack: () -> Unit = {},
     onSignUp: () -> Unit = {},
     onSignedIn: () -> Unit = {},
+    onValidateCredentials: (email: String, password: String) -> AuthResult,
     userName: String? = null,
     userEmail: String? = null,
 ) {
@@ -107,13 +128,15 @@ fun SignInScreen(
                 onToggleShow = { showPassword = !showPassword },
                 onDone = {
                     focusManager.clearFocus()
-                    if (validate()) {
-                        onSignedIn()
-                    } else {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Invalid email or password")
-                        }
-                    }
+                    handleSignIn(
+                        email,
+                        password,
+                        ::validate,
+                        onValidateCredentials,
+                        onSignedIn,
+                        scope,
+                        snackbarHostState,
+                    )
                 },
                 modifier =
                     Modifier
@@ -126,13 +149,15 @@ fun SignInScreen(
                 enabled = canSubmit,
                 onClick = {
                     focusManager.clearFocus()
-                    if (validate()) {
-                        onSignedIn()
-                    } else {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Invalid email or password")
-                        }
-                    }
+                    handleSignIn(
+                        email,
+                        password,
+                        ::validate,
+                        onValidateCredentials,
+                        onSignedIn,
+                        scope,
+                        snackbarHostState,
+                    )
                 },
                 modifier = Modifier.fillMaxWidth(),
             )

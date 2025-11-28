@@ -9,9 +9,13 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.rut.mobile.lordoftherings.R
+import com.rut.mobile.lordoftherings.auth.domain.AuthRepository
 import com.rut.mobile.lordoftherings.ui.theme.AppTheme
+import org.koin.android.ext.android.inject
 
 class SignInFragment : Fragment() {
+    private val authRepository: AuthRepository by inject()
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -36,6 +40,9 @@ class SignInFragment : Fragment() {
                             findNavController().navigate(
                                 R.id.action_signIn_to_home,
                             )
+                        },
+                        onValidateCredentials = { email, password ->
+                            authRepository.authenticate(email, password)
                         },
                         userName = argName,
                         userEmail = argEmail,

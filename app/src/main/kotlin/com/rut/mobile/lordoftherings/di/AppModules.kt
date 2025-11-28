@@ -18,6 +18,8 @@ import com.rut.mobile.lordoftherings.data.usecase.GetCharactersUseCaseImpl
 import com.rut.mobile.lordoftherings.data.usecase.ObserveCharactersUseCaseImpl
 import com.rut.mobile.lordoftherings.data.usecase.RefreshCharactersUseCaseImpl
 import com.rut.mobile.lordoftherings.data.usecase.GetMaxStoredPageUseCaseImpl
+import com.rut.mobile.lordoftherings.auth.data.AuthRepositoryImpl
+import com.rut.mobile.lordoftherings.auth.domain.AuthRepository
 import com.rut.mobile.lordoftherings.domain.repository.CharacterRepository
 import com.rut.mobile.lordoftherings.domain.usecase.GetCharactersUseCase
 import com.rut.mobile.lordoftherings.domain.usecase.GetMaxStoredPageUseCase
@@ -88,7 +90,12 @@ object AppModules {
             }
             single<SettingsRepository> { SettingsRepositoryImpl(get(), get()) }
             single<BackupRepository> { BackupRepositoryImpl(androidContext(), get()) }
-            viewModel { SettingsViewModel(get(), get()) }
+            single<AuthRepository> {
+                AuthRepositoryImpl(
+                    androidContext().getSharedPreferences("auth_prefs", Context.MODE_PRIVATE),
+                )
+            }
+            viewModel { SettingsViewModel(get(), get(), get()) }
         }
 
     val all = listOf(networkModule, dataModule, domainModule, featureModule, settingsModule)

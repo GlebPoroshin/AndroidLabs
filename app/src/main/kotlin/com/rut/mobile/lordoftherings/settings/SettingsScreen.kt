@@ -66,6 +66,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit = {},
+    onLogout: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.viewState.collectAsState()
@@ -92,6 +93,7 @@ fun SettingsScreen(
                         permissionLauncher.launch(action.permissions.toTypedArray())
                     }
                 }
+                SettingsUiAction.LoggedOut -> onLogout()
             }
         }
     }
@@ -208,6 +210,16 @@ fun SettingsScreen(
 
                 BackupInfoCard(title = "External backup", info = state.backupExternalInfo)
                 BackupInfoCard(title = "Internal copy", info = state.backupInternalInfo)
+                Button(
+                    onClick = { viewModel.onEvent(SettingsUiEvent.LogoutClicked) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.errorContainer,
+                        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Text("Sign out")
+                }
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }

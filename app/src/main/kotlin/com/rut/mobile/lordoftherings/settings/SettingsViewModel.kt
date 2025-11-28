@@ -1,6 +1,7 @@
 package com.rut.mobile.lordoftherings.settings
 
 import androidx.lifecycle.viewModelScope
+import com.rut.mobile.lordoftherings.auth.domain.AuthRepository
 import com.rut.mobile.lordoftherings.common.mvi.SharedViewModel
 import com.rut.mobile.lordoftherings.settings.domain.model.BackupInfo
 import com.rut.mobile.lordoftherings.settings.domain.model.BackupSnapshot
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val backupRepository: BackupRepository,
+    private val authRepository: AuthRepository,
 ) : SharedViewModel<SettingsUiState, SettingsUiEvent, SettingsUiAction>(SettingsUiState()) {
 
     private val storagePermissions = StoragePermissionHelper.requiredPermissions()
@@ -70,6 +72,7 @@ class SettingsViewModel(
             is SettingsUiEvent.NewPasswordChanged -> updateState { copy(newPassword = event.value) }
             SettingsUiEvent.SavePassword -> savePassword()
             is SettingsUiEvent.StoragePermissionResult -> handlePermissionResult(event.granted)
+            SettingsUiEvent.LogoutClicked -> logout()
         }
     }
 
@@ -228,5 +231,10 @@ class SettingsViewModel(
                 BackupAction.RESTORE -> performRestoreBackup()
             }
         }
+    }
+
+    private fun logout() {
+        authRepository.logout()
+        sendAction(SettingsUiAction.LoggedOut)
     }
 }
